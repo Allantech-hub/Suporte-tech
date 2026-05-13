@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="light">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>TechSupport PRO</title>
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    
+    <!-- Tailwind CSS with Custom Config -->
+    <script src="./src/tailwind-config.js"></script>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="./src/style.css" rel="stylesheet" />
+</head>
+<body class="bg-background text-on-background flex min-h-screen antialiased transition-colors duration-300">
+
+    <!-- VIEW: LOGIN -->
+    <div id="view-login" class="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center p-4">
+        <div class="w-full max-w-md bg-surface p-8 rounded-xl border border-outline-variant/20 custom-shadow text-center">
+            <h1 class="font-display-lg text-display-lg text-on-surface mb-2">Acesso Restrito</h1>
+            <p class="font-body-sm text-body-sm text-on-surface-variant mb-6">Entre com suas credenciais.</p>
+            <form id="form-login" class="flex flex-col gap-4 text-left">
+                <input type="text" id="login-user" placeholder="Nome de usuário" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
+                <input type="password" id="login-pass" placeholder="Senha" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
+                <button type="submit" class="w-full py-3 mt-2 rounded-lg bg-primary-container text-on-primary font-bold hover:bg-primary transition-all">Entrar</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN UI APP -->
+    <div id="app-ui" class="hidden flex min-h-screen w-full">
+        <!-- Sidebar Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-20 hidden opacity-0 transition-opacity duration-300 md:hidden"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="flex bg-primary-container dark:bg-surface-container-highest fixed left-0 top-0 h-screen w-[260px] shadow-sm z-30 flex-col p-4 gap-2 transition-transform duration-300 -translate-x-full md:translate-x-0">
+            <!-- Header/Logo -->
+            <div class="flex items-center gap-3 px-4 py-6 mb-4">
+                <div id="app-logo-container" class="w-10 h-10 rounded-lg bg-surface flex items-center justify-center shrink-0 overflow-hidden">
+                    <span id="app-logo-icon" class="material-symbols-outlined text-primary-container" style="font-variation-settings: 'FILL' 1;">support_agent</span>
+                    <img id="app-logo-img" src="" class="hidden w-full h-full object-cover" />
+                </div>
+                <div>
+                    <h1 id="app-title" class="font-headline-md text-headline-md font-bold text-on-primary-container dark:text-primary-fixed">TechSupport</h1>
+                    <p id="app-subtitle" class="font-label-md text-label-md text-on-primary-container/70">Management Hub</p>
+                </div>
+            </div>
+            <!-- Navigation -->
+            <nav class="flex flex-col gap-1 w-full font-body-md text-body-md h-full">
+                <a class="nav-item flex items-center gap-3 px-4 py-3 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg active:scale-95 transition-all" href="#" data-target="painel" data-role="all">
+                    <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+                    <span class="font-bold">Visão Geral</span>
+                </a>
+                <a class="nav-item flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant dark:text-on-surface-variant hover:bg-surface-variant/20 hover:bg-surface-variant/30 transition-all rounded-lg" href="#" data-target="chamados" data-role="all">
+                    <span class="material-symbols-outlined">confirmation_number</span>
+                    <span>Meus Chamados</span>
+                </a>
+                <a class="nav-item flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant dark:text-on-surface-variant hover:bg-surface-variant/20 hover:bg-surface-variant/30 transition-all rounded-lg" href="#" data-target="relatorios" data-role="admin">
+                    <span class="material-symbols-outlined">analytics</span>
+                    <span>Relatórios</span>
+                </a>
+                <a class="nav-item flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant dark:text-on-surface-variant hover:bg-surface-variant/20 hover:bg-surface-variant/30 transition-all rounded-lg mt-auto" href="#" data-target="configuracoes" data-role="all">
+                    <span class="material-symbols-outlined">settings</span>
+                    <span>Configurações</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <div class="flex-1 md:ml-[260px] flex flex-col min-w-0">
+            <!-- TopNavBar -->
+            <header class="bg-surface dark:bg-surface-dim border-b border-outline-variant/20 z-10 sticky top-0 transition-colors duration-300">
+                <div class="flex flex-wrap md:flex-nowrap justify-between items-center w-full px-4 md:px-6 py-4 gap-4">
+                    
+                    <button id="menu-toggle" class="md:hidden w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant/50 shrink-0">
+                        <span class="material-symbols-outlined">menu</span>
+                    </button>
+
+                    <!-- Search (only visible in Painel and Chamados) -->
+                    <div id="search-container" class="flex-1 max-w-xl flex gap-2 w-full order-3 md:order-none">
+                        <div class="relative flex-1">
+                            <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+                            <input id="global-search" class="w-full bg-surface-container-low dark:bg-surface-container-highest border border-outline-variant/30 rounded-lg pl-10 pr-4 py-2 focus:outline-none focus:border-primary" placeholder="Buscar chamados por título ou usuário..." type="text"/>
+                        </div>
+                        <select id="global-status-filter" class="bg-surface border border-outline-variant/30 rounded-lg px-4 focus:outline-none">
+                            <option value="todos">Todos</option>
+                        </select>
+                    </div>
+
+                    <!-- Actions Right -->
+                    <div class="flex items-center gap-2 shrink-0 ml-auto order-2 md:order-none relative">
+                        <button id="theme-toggle" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant/50" title="Tema">
+                            <span class="material-symbols-outlined dark:hidden">dark_mode</span>
+                            <span class="material-symbols-outlined hidden dark:block">light_mode</span>
+                        </button>
+                        
+                        <div class="relative">
+                            <button id="btn-help" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:bg-surface-variant/50" title="Ajuda">
+                                <span class="material-symbols-outlined">help</span>
+                            </button>
+                            <div id="help-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-surface rounded-xl shadow-lg border border-outline-variant/20 p-4 z-50">
+                                <h4 class="font-bold text-on-surface mb-2 border-b pb-2">Central de Ajuda</h4>
+                                <p id="help-text-display" class="text-sm text-on-surface-variant mb-2"></p>
+                                <p class="text-sm"><span class="font-bold">Tel:</span> <span id="help-phone-display"></span></p>
+                                <p class="text-sm"><span class="font-bold">Email:</span> <span id="help-email-display"></span></p>
+                                <a id="help-site-display" href="#" target="_blank" class="text-sm text-primary hover:underline mt-2 inline-block">Acessar Site</a>
+                            </div>
+                        </div>
+
+                        <div class="h-6 w-[1px] bg-outline-variant/30 mx-2"></div>
+                        
+                        <!-- User Profile Menu -->
+                        <div class="relative">
+                            <button id="btn-profile-menu" class="flex items-center gap-2 text-on-surface-variant font-label-bold text-label-bold hover:text-primary transition-colors">
+                                <img id="top-user-avatar" alt="Perfil" class="w-8 h-8 rounded-full border border-outline-variant/20 object-cover" src=""/>
+                                <span id="top-user-name" class="hidden md:inline">Usuário</span>
+                                <span class="material-symbols-outlined text-[18px]">expand_more</span>
+                            </button>
+                            <!-- Profile Dropdown -->
+                            <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-surface rounded-xl shadow-lg border border-outline-variant/20 p-2 z-50">
+                                <a href="#" id="drop-profile" class="flex items-center gap-2 p-2 hover:bg-surface-variant/30 rounded-lg text-sm text-on-surface">
+                                    <span class="material-symbols-outlined">person</span> Meu Perfil
+                                </a>
+                                <a href="#" id="drop-logout" class="flex items-center gap-2 p-2 hover:bg-error-container hover:text-on-error-container rounded-lg text-sm text-error mt-1">
+                                    <span class="material-symbols-outlined">logout</span> Sair
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 p-4 md:p-section-padding bg-background transition-colors duration-300 overflow-y-auto">
+                
+                <!-- VIEW: PAINEL -->
+                <div id="painel" class="view-section fade-in w-full max-w-6xl mx-auto block">
+                    <h2 class="font-headline-md text-headline-md text-on-surface mb-6">Visão Geral</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8" id="painel-metrics">
+                        <!-- Metricas geradas via JS -->
+                    </div>
+                    <div class="bg-surface rounded-xl border border-outline-variant/20 overflow-hidden custom-shadow">
+                        <div class="p-5 border-b border-outline-variant/20"><h3 class="font-title-sm text-on-surface">Chamados Recentes</h3></div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse" id="table-recentes">
+                                <thead>
+                                    <tr class="bg-surface-container-low border-b border-outline-variant/20">
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">ID</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Assunto</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Status</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Usuário</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- Injetado via JS --></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: CHAMADOS -->
+                <div id="chamados" class="view-section fade-in w-full max-w-6xl mx-auto hidden">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="font-headline-md text-headline-md text-on-surface">Chamados</h2>
+                        <button id="btn-novo-chamado" class="px-4 py-2 bg-primary-container text-on-primary font-bold rounded-lg hover:bg-primary transition-all">
+                            + Novo Chamado
+                        </button>
+                    </div>
+                    <!-- Lista de chamados -->
+                    <div class="bg-surface rounded-xl border border-outline-variant/20 overflow-hidden custom-shadow">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse" id="table-chamados">
+                                <thead>
+                                    <tr class="bg-surface-container-low border-b border-outline-variant/20">
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">ID</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Assunto</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Categoria</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Status</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant">Data</th>
+                                        <th class="py-3 px-5 text-sm font-bold text-on-surface-variant text-center">Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody><!-- Injetado via JS --></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW: RELATORIOS -->
+                <div id="relatorios" class="view-section fade-in w-full max-w-6xl mx-auto hidden">
+                    <h2 class="font-headline-md text-on-surface mb-6">Relatórios</h2>
+                    <div class="bg-surface rounded-xl border p-10 text-center custom-shadow">
+                        <span class="material-symbols-outlined text-6xl text-outline-variant/50">bar_chart</span>
+                        <h3 class="font-title-sm mt-4">Módulo em Desenvolvimento</h3>
+                    </div>
+                </div>
+
+                <!-- VIEW: CONFIGURACOES -->
+                <div id="configuracoes" class="view-section fade-in w-full max-w-6xl mx-auto hidden">
+                    <h2 class="font-headline-md text-on-surface mb-6">Configurações</h2>
+                    
+                    <div class="flex flex-col md:flex-row gap-6">
+                        <!-- Tabs Menu -->
+                        <div class="w-full md:w-64 flex flex-col gap-2">
+                            <button class="config-tab-btn active bg-secondary-container p-3 rounded-lg text-left font-bold" data-tab="tab-perfil">Meu Perfil</button>
+                            <button class="config-tab-btn p-3 rounded-lg text-left hover:bg-surface-variant/30 admin-only" data-tab="tab-sistema">Sistema</button>
+                            <button class="config-tab-btn p-3 rounded-lg text-left hover:bg-surface-variant/30 admin-only" data-tab="tab-usuarios">Usuários</button>
+                            <button class="config-tab-btn p-3 rounded-lg text-left hover:bg-surface-variant/30 admin-only" data-tab="tab-categorias">Categorias e Status</button>
+                            <button class="config-tab-btn p-3 rounded-lg text-left hover:bg-surface-variant/30 admin-only" data-tab="tab-ajuda">Ajuda e Suporte</button>
+                            <button class="config-tab-btn p-3 rounded-lg text-left hover:bg-surface-variant/30 admin-only text-error" data-tab="tab-exclusao">Exclusão de Dados</button>
+                        </div>
+
+                        <!-- Tab Content -->
+                        <div class="flex-1 bg-surface rounded-xl border border-outline-variant/20 p-6 custom-shadow">
+                            
+                            <!-- TAB: PERFIL -->
+                            <div id="tab-perfil" class="config-tab block">
+                                <h3 class="font-title-sm border-b pb-2 mb-4">Perfil do Usuário</h3>
+                                <form id="form-perfil" class="flex flex-col gap-4">
+                                    <div class="flex items-center gap-4 mb-4">
+                                        <img id="form-perfil-img" src="" class="w-20 h-20 rounded-full border-2 object-cover"/>
+                                        <input type="text" id="perfil-avatar" placeholder="URL da nova foto" class="flex-1 bg-surface border rounded p-2" />
+                                    </div>
+                                    <input type="text" id="perfil-nome" placeholder="Nome Completo" class="bg-surface border rounded p-2" required/>
+                                    <input type="email" id="perfil-email" placeholder="E-mail" class="bg-surface border rounded p-2"/>
+                                    <input type="text" id="perfil-telefone" placeholder="Telefone" class="bg-surface border rounded p-2"/>
+                                    <hr class="my-2"/>
+                                    <h4 class="font-bold">Alterar Senha</h4>
+                                    <input type="password" id="perfil-senha" placeholder="Nova Senha (deixe em branco para manter)" class="bg-surface border rounded p-2"/>
+                                    <button type="submit" class="mt-4 bg-primary-container p-2 rounded-lg font-bold">Salvar Perfil</button>
+                                </form>
+                            </div>
+
+                            <!-- TAB: SISTEMA (ADMIN) -->
+                            <div id="tab-sistema" class="config-tab hidden">
+                                <h3 class="font-title-sm border-b pb-2 mb-4">Identidade Visual</h3>
+                                <form id="form-sistema" class="flex flex-col gap-4">
+                                    <input type="text" id="sys-title" placeholder="Título do Sistema" class="bg-surface border rounded p-2" required/>
+                                    <input type="text" id="sys-subtitle" placeholder="Subtítulo" class="bg-surface border rounded p-2"/>
+                                    <input type="text" id="sys-logo" placeholder="URL da Logo (Opcional)" class="bg-surface border rounded p-2"/>
+                                    <button type="submit" class="bg-primary-container p-2 rounded-lg font-bold">Salvar Sistema</button>
+                                </form>
+                            </div>
+
+                            <!-- TAB: USUARIOS (ADMIN) -->
+                            <div id="tab-usuarios" class="config-tab hidden">
+                                <div class="flex justify-between items-center border-b pb-2 mb-4">
+                                    <h3 class="font-title-sm">Gerenciar Usuários</h3>
+                                </div>
+                                <div id="users-list" class="flex flex-col gap-2 mb-4"></div>
+                                <h4 class="font-bold mt-6 mb-2">Novo Usuário</h4>
+                                <form id="form-new-user" class="grid grid-cols-2 gap-2">
+                                    <input type="text" id="nu-user" placeholder="Usuário (Login)" class="bg-surface border rounded p-2" required/>
+                                    <input type="text" id="nu-name" placeholder="Nome Completo" class="bg-surface border rounded p-2" required/>
+                                    <input type="password" id="nu-pass" placeholder="Senha" class="bg-surface border rounded p-2" required/>
+                                    <select id="nu-role" class="bg-surface border rounded p-2">
+                                        <option value="cliente">Cliente</option>
+                                        <option value="tecnico">Técnico</option>
+                                        <option value="admin">Administrador</option>
+                                    </select>
+                                    <button type="submit" class="col-span-2 bg-primary-container p-2 rounded-lg font-bold">Criar Usuário</button>
+                                </form>
+                            </div>
+
+                            <!-- TAB: CATEGORIAS (ADMIN) -->
+                            <div id="tab-categorias" class="config-tab hidden">
+                                <h3 class="font-title-sm border-b pb-2 mb-4">Categorias</h3>
+                                <div id="cats-list" class="flex flex-wrap gap-2 mb-4"></div>
+                                <form id="form-new-cat" class="flex gap-2">
+                                    <input type="text" id="nc-name" placeholder="Nova Categoria" class="flex-1 bg-surface border rounded p-2" required/>
+                                    <button type="submit" class="bg-primary-container px-4 rounded-lg font-bold">Adicionar</button>
+                                </form>
+                                <h3 class="font-title-sm border-b pb-2 mt-8 mb-4">Status de Chamado</h3>
+                                <div id="stats-list" class="flex flex-wrap gap-2 mb-4"></div>
+                                <form id="form-new-stat" class="flex gap-2">
+                                    <input type="text" id="ns-name" placeholder="Novo Status" class="flex-1 bg-surface border rounded p-2" required/>
+                                    <button type="submit" class="bg-primary-container px-4 rounded-lg font-bold">Adicionar</button>
+                                </form>
+                            </div>
+
+                            <!-- TAB: AJUDA (ADMIN) -->
+                            <div id="tab-ajuda" class="config-tab hidden">
+                                <h3 class="font-title-sm border-b pb-2 mb-4">Informações de Ajuda</h3>
+                                <form id="form-ajuda" class="flex flex-col gap-4">
+                                    <input type="text" id="help-txt" placeholder="Texto (Max 20 carac.)" maxlength="20" class="bg-surface border rounded p-2" required/>
+                                    <input type="email" id="help-eml" placeholder="Email" class="bg-surface border rounded p-2"/>
+                                    <input type="text" id="help-sit" placeholder="Site URL" class="bg-surface border rounded p-2"/>
+                                    <input type="text" id="help-phn" placeholder="Telefone" class="bg-surface border rounded p-2"/>
+                                    <button type="submit" class="bg-primary-container p-2 rounded-lg font-bold">Salvar Informações</button>
+                                </form>
+                            </div>
+
+                            <!-- TAB: EXCLUSÃO (ADMIN) -->
+                            <div id="tab-exclusao" class="config-tab hidden">
+                                <h3 class="font-title-sm border-b pb-2 mb-4 text-error">Excluir Todos os Chamados</h3>
+                                <p class="text-sm text-on-surface-variant mb-4">Esta ação é irreversível.</p>
+                                <form id="form-delete-all" class="flex flex-col gap-4 max-w-sm">
+                                    <input type="text" id="da-user" placeholder="Nome de usuário" class="bg-surface border rounded p-2" required/>
+                                    <input type="password" id="da-pass" placeholder="Senha" class="bg-surface border rounded p-2" required/>
+                                    <button type="submit" class="bg-error text-on-error p-2 rounded-lg font-bold">CONFIRMAR EXCLUSÃO</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL: ABRIR / EDITAR CHAMADO -->
+    <div id="modal-chamado" class="fixed inset-0 bg-black/60 z-[200] hidden items-center justify-center p-4 fade-in">
+        <div class="bg-surface w-full max-w-2xl rounded-xl custom-shadow overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-4 border-b flex justify-between items-center bg-surface-container-low">
+                <h3 id="modal-title" class="font-bold text-lg">Chamado</h3>
+                <button id="modal-close" class="text-on-surface-variant hover:text-error"><span class="material-symbols-outlined">close</span></button>
+            </div>
+            <div class="p-6 overflow-y-auto">
+                <form id="form-chamado-action" class="flex flex-col gap-4">
+                    <input type="hidden" id="ch-id" />
+                    
+                    <div class="flex flex-col">
+                        <label class="text-sm font-bold">Assunto</label>
+                        <input type="text" id="ch-assunto" class="border rounded p-2 bg-surface" required />
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="flex flex-col">
+                            <label class="text-sm font-bold">Categoria</label>
+                            <select id="ch-categoria" class="border rounded p-2 bg-surface" required></select>
+                        </div>
+                        <div class="flex flex-col">
+                            <label class="text-sm font-bold">Prioridade</label>
+                            <select id="ch-prioridade" class="border rounded p-2 bg-surface" required></select>
+                        </div>
+                        <div class="flex flex-col">
+                            <label class="text-sm font-bold">Status</label>
+                            <select id="ch-status" class="border rounded p-2 bg-surface" required></select>
+                        </div>
+                        <div class="flex flex-col admin-tech-only">
+                            <label class="text-sm font-bold">Atribuído a</label>
+                            <select id="ch-atribuido" class="border rounded p-2 bg-surface">
+                                <option value="">Nenhum</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <label class="text-sm font-bold">Descrição / Ações (Admin)</label>
+                        <textarea id="ch-descricao" class="border rounded p-2 bg-surface resize-y" rows="4" required></textarea>
+                    </div>
+
+                    <div class="flex justify-between items-center mt-4">
+                        <span id="ch-dates" class="text-xs text-on-surface-variant"></span>
+                        <div class="flex gap-2">
+                            <button type="button" id="ch-btn-delete" class="px-4 py-2 text-error font-bold hidden admin-only">Excluir</button>
+                            <button type="submit" class="px-6 py-2 bg-primary-container text-on-primary font-bold rounded-lg">Salvar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="./src/store.js"></script>
+    <script src="./src/main.js"></script>
+</body>
+</html>
