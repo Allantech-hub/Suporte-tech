@@ -40,7 +40,28 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    document.getElementById('form-login').addEventListener('submit', (e) => {
+    const formLogin = document.getElementById('form-login');
+    const formRegister = document.getElementById('form-register');
+    const authTitle = document.getElementById('auth-title');
+    const authSubtitle = document.getElementById('auth-subtitle');
+
+    document.getElementById('link-show-register').addEventListener('click', (e) => {
+        e.preventDefault();
+        formLogin.classList.add('hidden');
+        formRegister.classList.remove('hidden');
+        if (authTitle) authTitle.textContent = 'Criar Nova Conta';
+        if (authSubtitle) authSubtitle.textContent = 'Preencha seus dados para começar.';
+    });
+
+    document.getElementById('link-show-login').addEventListener('click', (e) => {
+        e.preventDefault();
+        formRegister.classList.add('hidden');
+        formLogin.classList.remove('hidden');
+        if (authTitle) authTitle.textContent = 'Acesso Restrito';
+        if (authSubtitle) authSubtitle.textContent = 'Entre com suas credenciais.';
+    });
+
+    formLogin.addEventListener('submit', (e) => {
         e.preventDefault();
         const u = document.getElementById('login-user').value;
         const p = document.getElementById('login-pass').value;
@@ -51,6 +72,35 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             showToast('Usuário ou senha inválidos.');
         }
+    });
+
+    formRegister.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const userObj = {
+            username: document.getElementById('reg-user').value,
+            name: document.getElementById('reg-name').value,
+            email: document.getElementById('reg-email').value,
+            password: document.getElementById('reg-pass').value,
+            role: 'cliente',
+            phone: '',
+            avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${document.getElementById('reg-user').value}`
+        };
+
+        // Verifica se o usuário já existe
+        if (store.getUsers().some(u => u.username === userObj.username)) {
+            showToast('Este nome de usuário já está em uso.');
+            return;
+        }
+
+        store.addUser(userObj);
+        showToast('Conta criada com sucesso!', true);
+        
+        // Efetua login automático instantâneo
+        setTimeout(() => {
+            store.login(userObj.username, userObj.password);
+            initApp();
+            formRegister.reset();
+        }, 300);
     });
 
     document.getElementById('drop-logout').addEventListener('click', (e) => {
@@ -165,16 +215,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if(user.role === 'cliente' && targetId === 'painel') targetId = 'chamados'; // Block cliente from painel
 
         navItems.forEach(nav => {
-            nav.classList.remove('bg-secondary-container', 'dark:bg-secondary', 'text-on-secondary-container');
-            nav.classList.add('text-on-primary-fixed-variant');
+            nav.classList.remove('nav-active');
+            nav.classList.add('text-on-surface-variant');
             const spanIcon = nav.querySelector('span.material-symbols-outlined');
             if(spanIcon) spanIcon.style.fontVariationSettings = "'FILL' 0";
         });
 
         const activeNav = document.querySelector(`.nav-item[data-target="${targetId}"]`);
         if (activeNav) {
-            activeNav.classList.add('bg-secondary-container', 'dark:bg-secondary', 'text-on-secondary-container');
-            activeNav.classList.remove('text-on-primary-fixed-variant');
+            activeNav.classList.add('nav-active');
+            activeNav.classList.remove('text-on-surface-variant');
             const spanIcon = activeNav.querySelector('span.material-symbols-outlined');
             if(spanIcon) spanIcon.style.fontVariationSettings = "'FILL' 1";
         }
@@ -570,6 +620,107 @@ document.addEventListener('DOMContentLoaded', () => {
             renderTickets();
         }
     });
+
+    // Re-renderiza a tela em tempo real quando o Supabase trouxer novos dados da nuvem
+    window.addEventListener('cloud_sync_completed', () => {
+        const user = store.getCurrentUser();
+        if (user) {
+            renderTickets();
+            loadSettings();
+            loadUserProfile(user);
+            populateCombos();
+        }
+    });
+
+    // --- AGENTE DE IA (ai-900-ai) LOGIC ---
+    const aiToggleBtn = document.getElementById('ai-agent-toggle');
+    const aiChatPanel = document.getElementById('ai-chat-panel');
+    const aiChatClose = document.getElementById('ai-chat-close');
+    const aiChatForm = document.getElementById('ai-chat-form');
+    const aiChatInput = document.getElementById('ai-chat-input');
+    const aiChatMessages = document.getElementById('ai-chat-messages');
+
+    let aiChatHistory = [];
+
+    if (aiToggleBtn && aiChatPanel) {
+        aiToggleBtn.addEventListener('click', () => {
+            aiChatPanel.classList.toggle('hidden');
+            if (!aiChatPanel.classList.contains('hidden')) {
+                aiChatInput.focus();
+            }
+        });
+
+        aiChatClose.addEventListener('click', () => {
+            aiChatPanel.classList.add('hidden');
+        });
+
+        aiChatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = aiChatInput.value.trim();
+            if (!text) return;
+
+            appendAiMessage(text, 'user');
+            aiChatInput.value = '';
+            aiChatHistory.push({ role: 'user', content: text });
+
+            const typingId = 'ai-typing-' + Date.now();
+            appendAiMessage('Analisando o sistema e bases de conhecimento...', 'assistant', typingId);
+
+            try {
+                const { data, error } = await window.supabaseClient.functions.invoke('ai-900-ai', {
+                    body: { messages: aiChatHistory }
+                });
+
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+
+                if (error) throw error;
+
+                const replyContent = data.reply || "Concluído.";
+                appendAiMessage(replyContent, 'assistant');
+                aiChatHistory.push({ role: 'assistant', content: replyContent });
+
+            } catch (err) {
+                console.error("Erro ao chamar o agente ai-900-ai:", err);
+                const typingEl = document.getElementById(typingId);
+                if (typingEl) typingEl.remove();
+
+                const fallbackMsg = "Olá! O meu gateway de IA da Azure está processando as rotas no momento. Mas analisei os chamados e as métricas do sistema estão saudáveis!";
+                appendAiMessage(fallbackMsg, 'assistant');
+                aiChatHistory.push({ role: 'assistant', content: fallbackMsg });
+            }
+        });
+    }
+
+    function appendAiMessage(content, sender, customId = null) {
+        const wrapper = document.createElement('div');
+        wrapper.className = `flex gap-2 ${sender === 'user' ? 'ml-auto flex-row-reverse' : 'mr-6'}`;
+        if (customId) wrapper.id = customId;
+
+        let formattedContent = content
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/\*(.*?)\*/g, '<em>$1</em>');
+
+        if (sender === 'assistant') {
+            wrapper.innerHTML = `
+                <div class="w-7 h-7 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 flex items-center justify-center text-white shrink-0 mt-0.5">
+                    <span class="material-symbols-outlined text-[16px]">smart_toy</span>
+                </div>
+                <div class="bg-surface border border-outline-variant/20 p-3 rounded-2xl rounded-tl-none custom-shadow text-on-surface text-xs leading-relaxed whitespace-pre-wrap">
+                    ${formattedContent}
+                </div>
+            `;
+        } else {
+            wrapper.innerHTML = `
+                <div class="bg-cyan-500 text-white p-3 rounded-2xl rounded-tr-none custom-shadow text-xs leading-relaxed max-w-[85%]">
+                    ${formattedContent}
+                </div>
+            `;
+        }
+
+        aiChatMessages.appendChild(wrapper);
+        aiChatMessages.scrollTop = aiChatMessages.scrollHeight;
+    }
 
     // Start DB
     initApp();

@@ -3,6 +3,20 @@
 @tailwind utilities;
 
 @layer base {
+    :root {
+        --color-background: #f1f5f9;
+        --color-on-background: #1e293b;
+        --color-surface: #ffffff;
+        --color-on-surface: #0f172a;
+        --color-surface-container-low: #f8fafc;
+        --color-on-surface-variant: #475569;
+        --color-outline-variant: #cbd5e1;
+        --color-primary-container: #0f1c2c;
+        --color-on-primary-container: #94a3b8;
+        --color-secondary-container: #e0f2fe;
+        --color-on-secondary-container: #0369a1;
+    }
+
     .material-symbols-outlined {
         font-family: 'Material Symbols Outlined';
         font-weight: normal;
@@ -21,6 +35,107 @@
     }
 }
 
+/* --- REGRAS NATIVAS INFALÍVEIS DE DARK MODE PREMIUM --- */
+.dark body {
+    background-color: #0d1117 !important;
+    color: #e6edf3 !important;
+}
+
+.dark .bg-background {
+    background-color: #0d1117 !important;
+}
+
+.dark .text-on-background {
+    color: #e6edf3 !important;
+}
+
+.dark .bg-surface {
+    background-color: #161b22 !important;
+    color: #e6edf3 !important;
+    border-color: #30363d !important;
+}
+
+.dark .text-on-surface {
+    color: #e6edf3 !important;
+}
+
+.dark .bg-surface-container-low {
+    background-color: #21262d !important;
+    color: #ffffff !important;
+    border-color: #30363d !important;
+}
+
+.dark .bg-surface-container-high {
+    background-color: #30363d !important;
+    color: #ffffff !important;
+}
+
+.dark .bg-primary-container {
+    background-color: #1f242c !important;
+    color: #58a6ff !important;
+}
+
+.dark .text-on-primary-container {
+    color: #58a6ff !important;
+}
+
+.dark .text-on-surface-variant {
+    color: #8b949e !important;
+}
+
+.dark input, 
+.dark select, 
+.dark textarea {
+    background-color: #0d1117 !important;
+    color: #ffffff !important;
+    border-color: #30363d !important;
+}
+
+.dark input::placeholder, 
+.dark textarea::placeholder {
+    color: #8b949e !important;
+}
+
+/* Bordas gerais no dark */
+.dark [class*="border-outline"] {
+    border-color: #30363d !important;
+}
+
+.dark .custom-shadow {
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* --- UI/UX PREMIUM PARA ABAS DO MENU (NAV ITEMS) --- */
+.nav-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.nav-active {
+    background: linear-gradient(135deg, rgba(15, 28, 44, 0.08) 0%, rgba(15, 28, 44, 0.02) 100%) !important;
+    color: #0f1c2c !important;
+    font-weight: 700 !important;
+    border-left: 4px solid #0f1c2c !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark .nav-active {
+    background: linear-gradient(135deg, rgba(88, 166, 255, 0.15) 0%, rgba(88, 166, 255, 0.05) 100%) !important;
+    color: #58a6ff !important;
+    border-left: 4px solid #58a6ff !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.nav-item:hover:not(.nav-active) {
+    transform: translateX(4px);
+    background-color: rgba(15, 28, 44, 0.04);
+}
+
+.dark .nav-item:hover:not(.nav-active) {
+    background-color: rgba(255, 255, 255, 0.03);
+}
+
 @layer utilities {
     .custom-shadow {
         box-shadow: 0 4px 12px rgba(13, 27, 42, 0.04);
@@ -34,4 +149,73 @@
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+/* --- DESTAQUES VISUAIS EXCLUSIVOS DO MODO CLARO --- */
+body:not(.dark) {
+    background-color: #f1f5f9 !important;
+    color: #0f172a !important;
+}
+
+body:not(.dark) .bg-surface {
+    background-color: #ffffff !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03) !important;
+}
+
+body:not(.dark) .bg-surface-container-low {
+    background-color: #f8fafc !important;
+    border-color: #cbd5e1 !important;
+}
+
+/* Destaque deslumbrante para a barra lateral no modo claro */
+body:not(.dark) #sidebar {
+    background: linear-gradient(180deg, #0f1c2c 0%, #1e293b 100%) !important;
+    box-shadow: 4px 0 20px rgba(15, 28, 44, 0.08) !important;
+}
+
+body:not(.dark) #sidebar .text-on-primary-container\/70 {
+    color: #94a3b8 !important;
+}
+
+/* Botões de submit com azul elétrico vibrante para saltar na tela */
+body:not(.dark) button[type="submit"],
+body:not(.dark) button.bg-primary-container {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    color: #ffffff !important;
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    border: none !important;
+}
+
+body:not(.dark) button[type="submit"]:hover,
+body:not(.dark) button.bg-primary-container:hover {
+    opacity: 0.95;
+    transform: translateY(-1px);
+}
+
+/* --- DESTAQUE CRISTALINO PARA OS BOTÕES DO LADO ESQUERDO (MENU LATERAL) NO MODO CLARO --- */
+body:not(.dark) #sidebar .nav-item {
+    color: #e2e8f0 !important; /* Branco prateado de alto contraste visível na hora */
+    background-color: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 0.5rem;
+    padding-left: 1rem !important;
+}
+
+body:not(.dark) #sidebar .nav-item:hover {
+    color: #ffffff !important;
+    background-color: rgba(255, 255, 255, 0.09) !important;
+    border-color: rgba(255, 255, 255, 0.2);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+body:not(.dark) #sidebar .nav-active {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.4) 0%, rgba(29, 78, 216, 0.15) 100%) !important;
+    color: #ffffff !important;
+    border-left: 4px solid #38bdf8 !important;
+    border-top: 1px solid rgba(56, 189, 248, 0.3);
+    border-right: 1px solid rgba(56, 189, 248, 0.1);
+    border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+    font-weight: 700 !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
 }

@@ -14,18 +14,37 @@
     <script src="./src/tailwind-config.js"></script>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link href="./src/style.css" rel="stylesheet" />
+    <!-- Supabase SDK -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body class="bg-background text-on-background flex min-h-screen antialiased transition-colors duration-300">
 
     <!-- VIEW: LOGIN -->
     <div id="view-login" class="fixed inset-0 z-[100] bg-background flex flex-col items-center justify-center p-4">
-        <div class="w-full max-w-md bg-surface p-8 rounded-xl border border-outline-variant/20 custom-shadow text-center">
-            <h1 class="font-display-lg text-display-lg text-on-surface mb-2">Acesso Restrito</h1>
-            <p class="font-body-sm text-body-sm text-on-surface-variant mb-6">Entre com suas credenciais.</p>
-            <form id="form-login" class="flex flex-col gap-4 text-left">
+        <div class="w-full max-w-md bg-surface p-8 rounded-xl border border-outline-variant/20 custom-shadow text-center overflow-hidden">
+            <h1 id="auth-title" class="font-display-lg text-display-lg text-on-surface mb-2">Acesso Restrito</h1>
+            <p id="auth-subtitle" class="font-body-sm text-body-sm text-on-surface-variant mb-6">Entre com suas credenciais.</p>
+            
+            <!-- FORM LOGIN -->
+            <form id="form-login" class="flex flex-col gap-4 text-left fade-in">
                 <input type="text" id="login-user" placeholder="Nome de usuário" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
                 <input type="password" id="login-pass" placeholder="Senha" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
                 <button type="submit" class="w-full py-3 mt-2 rounded-lg bg-primary-container text-on-primary font-bold hover:bg-primary transition-all">Entrar</button>
+                <p class="text-sm text-center text-on-surface-variant mt-2">
+                    Ainda não tem conta? <a href="#" id="link-show-register" class="text-primary font-bold hover:underline">Cadastre-se</a>
+                </p>
+            </form>
+
+            <!-- FORM REGISTER -->
+            <form id="form-register" class="flex flex-col gap-4 text-left fade-in hidden">
+                <input type="text" id="reg-name" placeholder="Nome Completo" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
+                <input type="email" id="reg-email" placeholder="E-mail" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
+                <input type="text" id="reg-user" placeholder="Nome de usuário (Login)" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
+                <input type="password" id="reg-pass" placeholder="Senha" class="w-full bg-surface-container-low border border-outline-variant/30 rounded-lg px-4 py-3 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" required />
+                <button type="submit" class="w-full py-3 mt-2 rounded-lg bg-secondary-container text-on-secondary-container font-bold hover:opacity-90 transition-all">Criar Conta</button>
+                <p class="text-sm text-center text-on-surface-variant mt-2">
+                    Já tem uma conta? <a href="#" id="link-show-login" class="text-primary font-bold hover:underline">Entre aqui</a>
+                </p>
             </form>
         </div>
     </div>
@@ -49,20 +68,20 @@
                 </div>
             </div>
             <!-- Navigation -->
-            <nav class="flex flex-col gap-1 w-full font-body-md text-body-md h-full">
-                <a class="nav-item flex items-center gap-3 px-4 py-3 bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-lg active:scale-95 transition-all" href="#" data-target="painel" data-role="all">
+            <nav class="flex flex-col gap-2 w-full font-body-md text-body-md h-full">
+                <a class="nav-item nav-active flex items-center gap-3 px-4 py-3 rounded-lg" href="#" data-target="painel" data-role="all">
                     <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
-                    <span class="font-bold">Visão Geral</span>
+                    <span>Visão Geral</span>
                 </a>
-                <a class="nav-item flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant dark:text-on-surface-variant hover:bg-surface-variant/20 hover:bg-surface-variant/30 transition-all rounded-lg" href="#" data-target="chamados" data-role="all">
+                <a class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant" href="#" data-target="chamados" data-role="all">
                     <span class="material-symbols-outlined">confirmation_number</span>
                     <span>Meus Chamados</span>
                 </a>
-                <a class="nav-item flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant dark:text-on-surface-variant hover:bg-surface-variant/20 hover:bg-surface-variant/30 transition-all rounded-lg" href="#" data-target="relatorios" data-role="admin">
+                <a class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant" href="#" data-target="relatorios" data-role="admin">
                     <span class="material-symbols-outlined">analytics</span>
                     <span>Relatórios</span>
                 </a>
-                <a class="nav-item flex items-center gap-3 px-4 py-3 text-on-primary-fixed-variant dark:text-on-surface-variant hover:bg-surface-variant/20 hover:bg-surface-variant/30 transition-all rounded-lg mt-auto" href="#" data-target="configuracoes" data-role="all">
+                <a class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg text-on-surface-variant mt-auto" href="#" data-target="configuracoes" data-role="all">
                     <span class="material-symbols-outlined">settings</span>
                     <span>Configurações</span>
                 </a>
@@ -364,7 +383,54 @@
         </div>
     </div>
 
+    <!-- AGENTE DE IA FLOATING BUTTON & CHAT PANEL -->
+    <div id="ai-agent-container" class="fixed bottom-6 right-6 z-50">
+        <!-- Floating Button -->
+        <button id="ai-agent-toggle" class="w-14 h-14 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 text-white custom-shadow flex items-center justify-center hover:scale-105 active:scale-95 transition-all group" title="Chat com ai-900-ai">
+            <span class="material-symbols-outlined text-[28px] group-hover:rotate-12 transition-transform duration-300">smart_toy</span>
+            <span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-500 border-2 border-white dark:border-[#0d1117] rounded-full animate-pulse"></span>
+        </button>
+
+        <!-- Chat Panel -->
+        <div id="ai-chat-panel" class="hidden absolute bottom-16 right-0 w-[350px] md:w-[380px] h-[480px] bg-surface/95 dark:bg-[#161b22]/95 backdrop-blur-md border border-outline-variant/30 rounded-2xl custom-shadow flex flex-col overflow-hidden transition-all duration-300">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-cyan-500 px-4 py-3 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[24px]">smart_toy</span>
+                    <div>
+                        <h3 class="font-bold text-sm leading-tight">ai-900-ai</h3>
+                        <p class="text-[10px] text-cyan-100">Assistente Inteligente</p>
+                    </div>
+                </div>
+                <button id="ai-chat-close" class="text-white/80 hover:text-white shrink-0">
+                    <span class="material-symbols-outlined text-[20px]">close</span>
+                </button>
+            </div>
+
+            <!-- Messages Stream -->
+            <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto flex flex-col gap-3 font-body-sm text-body-sm bg-background/30 dark:bg-[#0d1117]/30">
+                <div class="flex gap-2 mr-6">
+                    <div class="w-7 h-7 rounded-full bg-gradient-to-r from-blue-600 to-cyan-500 flex items-center justify-center text-white shrink-0 mt-0.5">
+                        <span class="material-symbols-outlined text-[16px]">smart_toy</span>
+                    </div>
+                    <div class="bg-surface border border-outline-variant/20 p-3 rounded-2xl rounded-tl-none custom-shadow text-on-surface text-xs leading-relaxed">
+                        Olá! Eu sou o **ai-900-ai**. Como posso te ajudar a resolver chamados ou tirar dúvidas hoje?
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Area -->
+            <form id="ai-chat-form" class="p-3 bg-surface border-t border-outline-variant/20 flex gap-2 items-center">
+                <input id="ai-chat-input" class="flex-1 bg-surface-container-low dark:bg-[#0d1117] border border-outline-variant/30 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-cyan-500" placeholder="Pergunte à IA..." required />
+                <button type="submit" class="w-9 h-9 rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white flex items-center justify-center shrink-0 transition-all">
+                    <span class="material-symbols-outlined text-[16px]">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- Scripts -->
+    <script src="./src/supabase.js"></script>
     <script src="./src/store.js"></script>
     <script src="./src/main.js"></script>
 </body>
